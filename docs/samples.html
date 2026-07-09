@@ -1,0 +1,1346 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>0708_NXlive_test — Design Samples (A vs N)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap">
+
+<style>
+  /* ==========================================================
+     NX Basic 1.0v — Light Theme Tokens
+     source: refs/design-systems/nxbasic-1.0v.md
+             nxbasic-mcp search_design_tokens 조회 결과
+     ========================================================== */
+  :root {
+    /* Primary Color scale (pc) */
+    --color-pc-100:  #ecf1f9;
+    --color-pc-200:  #cce2ff;
+    --color-pc-300:  #b8d7ff;
+    --color-pc-400:  #8fbfff;
+    --color-pc-500:  #6babff;
+    --color-pc-600:  #57a0ff;
+    --color-pc-700:  #3d91ff;
+    --color-pc-800:  #0a74ff;
+    --color-pc-900:  #0056c7;
+    --color-pc-1000: #1e4b85;
+
+    /* Base Color scale (bc) */
+    --color-bc-100:  #e8ebf2;
+    --color-bc-200:  #d2d6e0;
+    --color-bc-300:  #c6ccd7;
+    --color-bc-400:  #b1b7c4;
+    --color-bc-500:  #a1a7b5;
+    --color-bc-700:  #747a86;
+    --color-bc-800:  #51555d;
+    --color-bc-900:  #3d4148;
+    --color-bc-1000: #17191c;
+
+    --semantic-primary:         var(--color-pc-800);
+    --semantic-primary-hover:   var(--color-pc-900);
+    --semantic-primary-pressed: var(--color-pc-1000);
+    --semantic-border:          var(--color-bc-200);
+    --semantic-border-strong:   var(--color-bc-400);
+    --semantic-text-strong:     var(--color-bc-1000);
+    --semantic-text:            var(--color-bc-900);
+    --semantic-text-sub:        var(--color-bc-700);
+    --semantic-text-disabled:   var(--color-bc-500);
+
+    --surface-page:    #ffffff;
+    --surface-raised:  #ffffff;
+    --surface-sunken:  #f5f7fb;
+    --surface-tint:    var(--color-pc-100);
+
+    --font-family-base:
+      'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-family-mono:
+      ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+
+  .type-default-11 { font-size: 11px; line-height: 18px; letter-spacing: -0.26px; }
+  .type-default-12 { font-size: 12px; line-height: 18px; letter-spacing: -0.26px; }
+  .type-default-14 { font-size: 14px; line-height: 22px; letter-spacing: -0.30px; }
+  .type-default-16 { font-size: 16px; line-height: 24px; letter-spacing: -0.35px; }
+  .type-default-18 { font-size: 18px; line-height: 28px; letter-spacing: -0.40px; }
+  .type-default-20 { font-size: 20px; line-height: 30px; letter-spacing: -0.43px; }
+  .type-default-24 { font-size: 24px; line-height: 36px; letter-spacing: -0.43px; }
+  .type-default-28 { font-size: 28px; line-height: 42px; letter-spacing: -0.43px; }
+  .type-default-32 { font-size: 32px; line-height: 48px; letter-spacing: -0.45px; }
+  .type-default-36 { font-size: 36px; line-height: 54px; letter-spacing: -0.45px; }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-family-base);
+    color: var(--semantic-text-strong);
+    background: var(--surface-sunken);
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { display: block; max-width: 100%; }
+  button, a { font: inherit; color: inherit; cursor: pointer; }
+  button { border: none; background: none; padding: 0; }
+  a { text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important; transition-duration: 0.001ms !important;
+    }
+  }
+
+  /* ==========================================================
+     Top preview strip — sample switcher (A vs N)
+     ========================================================== */
+  #preview-strip {
+    position: fixed; top: 0; left: 0; right: 0; height: 44px; z-index: 200;
+    display: flex; align-items: center; gap: 12px; padding: 0 20px;
+    background: var(--color-bc-1000); color: #fff;
+    font-family: var(--font-family-mono);
+  }
+  #preview-strip .strip-label {
+    font-size: 11px; letter-spacing: 0.2em; opacity: 0.6; text-transform: uppercase;
+  }
+  #preview-strip .switcher { display: flex; gap: 4px; margin-left: 8px; }
+  #preview-strip .switcher button {
+    padding: 6px 14px; font-size: 12px; letter-spacing: 0.05em;
+    border-radius: 999px; color: rgba(255,255,255,0.65);
+    border: 1px solid rgba(255,255,255,0.15); transition: all 0.15s ease;
+  }
+  #preview-strip .switcher button:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+  #preview-strip .switcher button.on {
+    color: var(--color-bc-1000); background: #fff; border-color: #fff;
+    font-weight: 700;
+  }
+  #preview-strip .strip-meta {
+    margin-left: auto; font-size: 11px; opacity: 0.55; letter-spacing: 0.08em;
+  }
+
+  .sample { display: none; padding-top: 100px; }
+  .sample.active { display: block; }
+
+  /* ==========================================================
+     TOP STRIP shared header (fixed at 44px below preview-strip)
+     ========================================================== */
+  .top-strip {
+    position: fixed; top: 44px; left: 0; right: 0; height: 56px; z-index: 100;
+    display: flex; align-items: center; padding: 0 24px;
+    background: var(--surface-raised);
+    border-bottom: 1px solid var(--semantic-border);
+    gap: 16px;
+  }
+  .top-strip .brand-mark {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: var(--semantic-primary);
+    display: flex; align-items: center; justify-content: center; color: #fff;
+  }
+  .top-strip .brand-mark svg { width: 16px; height: 16px; }
+  .top-strip .brand-name {
+    font-size: 16px; line-height: 24px; letter-spacing: -0.35px;
+    font-weight: 700; color: var(--semantic-text-strong);
+  }
+  .top-strip .brand-tag {
+    font-family: var(--font-family-mono);
+    font-size: 11px; color: var(--semantic-text-sub); letter-spacing: 0.08em;
+    padding: 2px 8px; border: 1px solid var(--semantic-border);
+    border-radius: 3px; margin-left: 8px; text-transform: uppercase;
+  }
+  .top-strip .top-nav { display: flex; gap: 4px; margin-left: 32px; }
+  .top-strip .top-nav a {
+    padding: 8px 14px; font-size: 14px; color: var(--semantic-text-sub);
+    border-radius: 6px; letter-spacing: -0.30px;
+  }
+  .top-strip .top-nav a:hover { background: var(--color-bc-100); color: var(--semantic-text-strong); }
+  .top-strip .top-nav a.on { background: var(--surface-tint); color: var(--semantic-primary); font-weight: 500; }
+  .top-strip .search {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 12px; height: 34px;
+    background: var(--surface-sunken); border: 1px solid var(--semantic-border);
+    border-radius: 6px; width: 240px; color: var(--semantic-text-sub);
+  }
+  .top-strip .search svg { width: 14px; height: 14px; }
+  .top-strip .search input {
+    border: none; background: none; outline: none; flex: 1;
+    font: inherit; font-size: 13px; color: var(--semantic-text);
+  }
+  .top-strip .top-btn {
+    padding: 8px 16px; border-radius: 6px; height: 34px;
+    background: var(--semantic-primary); color: #fff;
+    font-size: 13px; font-weight: 500; letter-spacing: -0.30px;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.15s ease;
+  }
+  .top-strip .top-btn:hover { background: var(--semantic-primary-hover); }
+  .top-strip .top-btn svg { width: 14px; height: 14px; }
+
+  /* ==========================================================
+     Design system callout (bottom)
+     ========================================================== */
+  .system-note {
+    margin: 28px 0 0; padding: 18px 22px; border-radius: 10px;
+    background: var(--surface-raised);
+    border: 1px dashed var(--semantic-border);
+    display: flex; gap: 14px; align-items: flex-start;
+    font-size: 12px; line-height: 18px; color: var(--semantic-text-sub);
+  }
+  .system-note .badge {
+    padding: 3px 8px; border-radius: 4px; background: var(--surface-tint);
+    color: var(--semantic-primary); font-weight: 700;
+    font-family: var(--font-family-mono); font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase; white-space: nowrap;
+  }
+  .system-note code {
+    font-family: var(--font-family-mono); font-size: 11px;
+    background: var(--surface-sunken); padding: 1px 6px; border-radius: 3px;
+    color: var(--semantic-text);
+  }
+
+  @keyframes nxb-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  /* ==========================================================
+     ============ SAMPLE A — Broadcast Grid ================
+     A안 레이아웃 + NX Basic Light 테마 재매핑
+     ========================================================== */
+  #sample-a .shell {
+    display: grid; grid-template-columns: 72px 1fr;
+    min-height: calc(100vh - 100px);
+  }
+  #sample-a aside.channels {
+    background: var(--surface-raised);
+    border-right: 1px solid var(--semantic-border);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 20px 0;
+    position: sticky; top: 100px; height: calc(100vh - 100px);
+  }
+  #sample-a aside.channels .ch-item {
+    position: relative; width: 44px; height: 44px; border-radius: 10px;
+    background: var(--surface-sunken); border: 1px solid var(--semantic-border);
+    color: var(--semantic-text-sub);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.18s ease;
+  }
+  #sample-a aside.channels .ch-item:hover {
+    color: var(--semantic-primary); border-color: var(--color-pc-400);
+    background: var(--surface-tint);
+  }
+  #sample-a aside.channels .ch-item.on {
+    color: #fff; background: var(--semantic-primary); border-color: var(--semantic-primary);
+  }
+  #sample-a aside.channels .ch-item svg { width: 20px; height: 20px; }
+  #sample-a aside.channels .ch-item .live-dot {
+    position: absolute; top: 4px; right: 4px; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--semantic-primary);
+    box-shadow: 0 0 0 2px var(--surface-raised);
+    animation: nxb-pulse 1.6s ease-in-out infinite;
+  }
+  #sample-a aside.channels .ch-item.on .live-dot { background: #fff; box-shadow: 0 0 0 2px var(--semantic-primary); }
+  #sample-a aside.channels .divider {
+    width: 32px; height: 1px; background: var(--semantic-border); margin: 6px 0;
+  }
+  #sample-a .stage {
+    padding: 28px 40px 60px; max-width: 1440px; margin: 0 auto; width: 100%;
+  }
+  #sample-a .tag-strip {
+    display: flex; gap: 20px; align-items: center; padding-bottom: 20px;
+    border-bottom: 1px solid var(--semantic-border); margin-bottom: 24px;
+    font-family: var(--font-family-mono);
+    font-size: 11px; line-height: 18px; letter-spacing: 0.08em;
+    color: var(--semantic-text-sub); text-transform: uppercase;
+  }
+  #sample-a .tag-strip .now {
+    display: inline-flex; gap: 6px; align-items: center;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--surface-tint); color: var(--semantic-primary); font-weight: 700;
+  }
+  #sample-a .tag-strip .now .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--semantic-primary); animation: nxb-pulse 1.6s infinite;
+  }
+  #sample-a .tag-strip .push { margin-left: auto; }
+  #sample-a .hero-grid {
+    display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; margin-bottom: 28px;
+  }
+  #sample-a .broadcast {
+    position: relative; overflow: hidden;
+    aspect-ratio: 16/9; border-radius: 12px;
+    background: linear-gradient(135deg, var(--color-pc-100) 0%, #ffffff 100%);
+    border: 1px solid var(--semantic-border);
+  }
+  #sample-a .broadcast .thumb-fill {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(87,160,255,0.25) 0, transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(10,116,255,0.15) 0, transparent 40%),
+      linear-gradient(140deg, #cce2ff 0%, #ffffff 50%, #ecf1f9 100%);
+  }
+  #sample-a .broadcast .overlay {
+    position: absolute; inset: 0; padding: 24px 28px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: linear-gradient(180deg, transparent 40%, rgba(255,255,255,0.85) 100%);
+  }
+  #sample-a .badge-live {
+    display: inline-flex; gap: 6px; align-items: center;
+    padding: 5px 10px; width: max-content; border-radius: 4px;
+    background: var(--semantic-primary); color: #fff;
+    font-family: var(--font-family-mono); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  #sample-a .badge-live .rec { width: 6px; height: 6px; background: #fff; border-radius: 50%; }
+  #sample-a .broadcast h1 {
+    font-size: 48px; line-height: 56px; letter-spacing: -0.5px;
+    font-weight: 900; margin: 0 0 12px; color: var(--semantic-text-strong);
+  }
+  #sample-a .broadcast .meta-line {
+    display: flex; gap: 20px; align-items: center; flex-wrap: wrap;
+    font-family: var(--font-family-mono); font-size: 12px; line-height: 18px;
+    color: var(--semantic-text); letter-spacing: 0.06em;
+  }
+  #sample-a .broadcast .meta-line .viewers {
+    color: var(--semantic-primary); font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  #sample-a .broadcast .meta-line .viewers svg { width: 12px; height: 12px; }
+  #sample-a .broadcast .play-fab {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--semantic-primary); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 30px rgba(10,116,255,0.35);
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+  #sample-a .broadcast .play-fab:hover { background: var(--semantic-primary-hover); transform: translate(-50%, -50%) scale(1.05); }
+  #sample-a .broadcast .play-fab svg { width: 28px; height: 28px; }
+  #sample-a .countdown {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    padding: 24px; border-radius: 12px;
+    background: var(--surface-raised); border: 1px solid var(--semantic-border);
+  }
+  #sample-a .countdown .kicker {
+    font-family: var(--font-family-mono); font-size: 11px; line-height: 18px;
+    letter-spacing: 0.2em; color: var(--semantic-primary); font-weight: 700;
+    text-transform: uppercase;
+  }
+  #sample-a .countdown h2 {
+    font-size: 24px; line-height: 32px; letter-spacing: -0.43px;
+    font-weight: 700; margin: 6px 0 0; color: var(--semantic-text-strong);
+  }
+  #sample-a .countdown .digits {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  }
+  #sample-a .countdown .digit-box {
+    padding: 14px 6px; text-align: center;
+    background: var(--surface-sunken); border-radius: 8px;
+    border: 1px solid var(--semantic-border);
+  }
+  #sample-a .countdown .digit-box .num {
+    display: block; font-size: 28px; line-height: 32px; letter-spacing: -0.43px;
+    font-weight: 700; color: var(--semantic-text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  #sample-a .countdown .digit-box .unit {
+    display: block; font-family: var(--font-family-mono);
+    font-size: 10px; letter-spacing: 0.15em;
+    color: var(--semantic-text-sub); text-transform: uppercase; margin-top: 6px;
+  }
+  #sample-a .countdown .cta {
+    padding: 12px 16px; border-radius: 8px;
+    background: var(--semantic-primary); color: #fff;
+    font-size: 14px; font-weight: 500; letter-spacing: -0.30px;
+    text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background 0.15s ease;
+  }
+  #sample-a .countdown .cta:hover { background: var(--semantic-primary-hover); }
+  #sample-a .countdown .cta svg { width: 14px; height: 14px; }
+  #sample-a .section-title {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 8px 0 12px;
+  }
+  #sample-a .section-title h3 {
+    font-size: 20px; line-height: 30px; letter-spacing: -0.43px;
+    font-weight: 700; color: var(--semantic-text-strong); margin: 0;
+  }
+  #sample-a .section-title .more {
+    font-size: 13px; color: var(--semantic-primary); font-weight: 500;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  #sample-a .section-title .more svg { width: 12px; height: 12px; }
+  #sample-a .streams {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 32px;
+  }
+  #sample-a .streams .stream {
+    background: var(--surface-raised); border-radius: 10px;
+    border: 1px solid var(--semantic-border); overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    cursor: pointer;
+  }
+  #sample-a .streams .stream:hover {
+    transform: translateY(-3px); border-color: var(--color-pc-400);
+    box-shadow: 0 10px 24px rgba(23,25,28,0.06);
+  }
+  #sample-a .streams .stream .thumb {
+    aspect-ratio: 16/10; position: relative;
+    background: linear-gradient(135deg, var(--color-pc-200), var(--color-pc-500));
+    display: flex; align-items: flex-end; padding: 10px;
+  }
+  #sample-a .streams .stream:nth-child(2) .thumb { background: linear-gradient(135deg, #dcc8f5, #a887d8); }
+  #sample-a .streams .stream:nth-child(3) .thumb { background: linear-gradient(135deg, #c8e2d1, #6ea88b); }
+  #sample-a .streams .stream:nth-child(4) .thumb { background: linear-gradient(135deg, var(--color-bc-100), var(--color-bc-300)); }
+  #sample-a .streams .stream:nth-child(5) .thumb { background: linear-gradient(135deg, var(--color-bc-100), var(--color-bc-300)); }
+  #sample-a .streams .stream .live-dot {
+    position: absolute; top: 10px; left: 10px;
+    padding: 3px 8px; background: var(--semantic-primary); color: #fff;
+    font-family: var(--font-family-mono); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.15em; border-radius: 3px;
+  }
+  #sample-a .streams .stream .live-dot.soon {
+    background: var(--surface-raised); color: var(--semantic-text-sub);
+    border: 1px solid var(--semantic-border);
+  }
+  #sample-a .streams .stream .viewers {
+    color: #fff; font-family: var(--font-family-mono);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    display: inline-flex; align-items: center; gap: 4px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  }
+  #sample-a .streams .stream:nth-child(n+4) .viewers { color: var(--semantic-text-sub); text-shadow: none; }
+  #sample-a .streams .stream .info { padding: 12px 14px 14px; }
+  #sample-a .streams .stream .title {
+    font-size: 16px; line-height: 22px; letter-spacing: -0.35px;
+    font-weight: 500; color: var(--semantic-text-strong); margin-bottom: 6px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    min-height: 44px;
+  }
+  #sample-a .streams .stream .caster {
+    font-family: var(--font-family-mono); font-size: 11px; line-height: 18px;
+    letter-spacing: 0.06em; color: var(--semantic-text-sub);
+  }
+  #sample-a .schedule-strip {
+    padding: 24px; border-radius: 12px;
+    background: var(--surface-raised); border: 1px solid var(--semantic-border);
+  }
+  #sample-a .schedule-strip .h {
+    display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;
+  }
+  #sample-a .schedule-strip .h .h-title {
+    font-size: 18px; line-height: 26px; letter-spacing: -0.40px;
+    font-weight: 700; color: var(--semantic-text-strong);
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  #sample-a .schedule-strip .h .h-title::before {
+    content: ''; width: 4px; height: 18px; border-radius: 2px; background: var(--semantic-primary);
+  }
+  #sample-a .schedule-strip .h .h-date {
+    font-family: var(--font-family-mono); font-size: 11px; letter-spacing: 0.08em;
+    color: var(--semantic-text-sub); text-transform: uppercase;
+  }
+  #sample-a .schedule-strip .timeline {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
+  }
+  #sample-a .schedule-strip .slot {
+    padding: 14px 12px; border-radius: 8px;
+    background: var(--surface-sunken); border: 1px solid var(--semantic-border);
+    border-left: 3px solid transparent; transition: all 0.18s ease;
+  }
+  #sample-a .schedule-strip .slot:hover {
+    border-left-color: var(--color-pc-400); background: var(--surface-tint);
+  }
+  #sample-a .schedule-strip .slot.on-air {
+    background: var(--surface-tint); border-color: var(--color-pc-300); border-left-color: var(--semantic-primary);
+  }
+  #sample-a .schedule-strip .slot .time {
+    font-family: var(--font-family-mono); font-size: 13px; line-height: 18px;
+    color: var(--semantic-primary); font-weight: 700; letter-spacing: 0.03em; margin-bottom: 6px;
+  }
+  #sample-a .schedule-strip .slot .name {
+    font-size: 14px; line-height: 20px; letter-spacing: -0.30px;
+    font-weight: 500; color: var(--semantic-text-strong);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  #sample-a .schedule-strip .slot.on-air .time::after {
+    content: ' · ON AIR'; font-size: 10px; letter-spacing: 0.15em; color: var(--semantic-primary);
+  }
+
+  /* ==========================================================
+     ============ SAMPLE N — NX Basic Standard =============
+     순수 NX Basic 컴포넌트 스타일 그대로 사용한 서비스 페이지
+     ========================================================== */
+  #sample-n .page-wrap {
+    max-width: 1440px; margin: 0 auto;
+    padding: 32px 40px 80px;
+  }
+
+  /* Hero card — nxbasic Card 확장 (image left / body right) */
+  #sample-n .nxb-hero {
+    display: grid; grid-template-columns: 1.55fr 1fr;
+    background: var(--surface-raised);
+    border: 1px solid var(--semantic-border); border-radius: 16px;
+    overflow: hidden; margin-bottom: 28px;
+    box-shadow: 0 12px 32px rgba(23,25,28,0.05);
+  }
+  #sample-n .nxb-hero .hero-media {
+    position: relative; min-height: 360px;
+    background:
+      radial-gradient(circle at 20% 25%, rgba(87,160,255,0.35) 0, transparent 45%),
+      radial-gradient(circle at 78% 72%, rgba(10,116,255,0.22) 0, transparent 45%),
+      linear-gradient(140deg, var(--color-pc-200) 0%, var(--color-pc-500) 55%, var(--color-pc-800) 100%);
+  }
+  #sample-n .nxb-hero .hero-media .top-tags {
+    position: absolute; top: 20px; left: 20px; display: flex; gap: 6px;
+  }
+  #sample-n .nxb-hero .hero-media .top-tags .nxb-tag {
+    background: rgba(255,255,255,0.94); color: var(--semantic-text-strong); border: none; height: 26px;
+  }
+  #sample-n .nxb-hero .hero-media .top-tags .nxb-tag.filled.primary {
+    background: var(--semantic-primary); color: #fff;
+  }
+  #sample-n .nxb-hero .hero-media .viewers-badge {
+    position: absolute; bottom: 20px; right: 20px;
+    padding: 6px 14px; background: rgba(23,25,28,0.72); backdrop-filter: blur(8px);
+    color: #fff; font-family: var(--font-family-mono); font-size: 12px; font-weight: 700;
+    border-radius: 4px; letter-spacing: 0.04em;
+  }
+  #sample-n .nxb-hero .hero-media .play-fab {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 76px; height: 76px; border-radius: 50%;
+    background: rgba(255,255,255,0.92); color: var(--semantic-primary);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 14px 30px rgba(23,25,28,0.22);
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+  #sample-n .nxb-hero .hero-media .play-fab:hover { background: #fff; transform: translate(-50%, -50%) scale(1.05); }
+  #sample-n .nxb-hero .hero-media .play-fab svg { width: 30px; height: 30px; }
+  #sample-n .nxb-hero .hero-body {
+    padding: 32px 32px 28px;
+    display: flex; flex-direction: column;
+    gap: 16px;
+  }
+  #sample-n .nxb-hero .hero-body .kicker {
+    font-family: var(--font-family-mono); font-size: 11px; letter-spacing: 0.2em;
+    color: var(--semantic-primary); font-weight: 700; text-transform: uppercase;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  #sample-n .nxb-hero .hero-body .kicker::before {
+    content: ''; width: 20px; height: 1px; background: var(--semantic-primary);
+  }
+  #sample-n .nxb-hero .hero-body h1 {
+    font-size: 32px; line-height: 40px; letter-spacing: -0.45px;
+    font-weight: 700; color: var(--semantic-text-strong); margin: 0;
+  }
+  #sample-n .nxb-hero .hero-body .description {
+    font-size: 14px; line-height: 22px; color: var(--semantic-text-sub); margin: 0;
+  }
+  #sample-n .nxb-hero .hero-body .meta-list {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 0; border-top: 1px solid var(--semantic-border);
+    border-bottom: 1px solid var(--semantic-border);
+  }
+  #sample-n .nxb-hero .hero-body .meta-list .row {
+    display: grid; grid-template-columns: 80px 1fr;
+    font-size: 13px; line-height: 20px; letter-spacing: -0.30px;
+  }
+  #sample-n .nxb-hero .hero-body .meta-list .row .k {
+    font-family: var(--font-family-mono); font-size: 11px; color: var(--semantic-text-sub);
+    text-transform: uppercase; letter-spacing: 0.08em; align-self: center;
+  }
+  #sample-n .nxb-hero .hero-body .meta-list .row .v {
+    color: var(--semantic-text-strong); font-weight: 500;
+  }
+  #sample-n .nxb-hero .hero-body .actions {
+    display: flex; gap: 8px; margin-top: auto;
+  }
+  #sample-n .nxb-hero .hero-body .actions .nxb-btn { flex: 1; height: 44px; font-size: 14px; }
+  #sample-n .nxb-hero .hero-body .actions .nxb-btn.filled.primary { flex: 2; }
+
+  /* Filter row heading area */
+  #sample-n .filter-heading {
+    display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 12px;
+  }
+  #sample-n .filter-heading .h {
+    display: flex; align-items: baseline; gap: 12px;
+  }
+  #sample-n .filter-heading h1 {
+    font-size: 22px; line-height: 30px; letter-spacing: -0.43px;
+    font-weight: 700; color: var(--semantic-text-strong); margin: 0;
+  }
+  #sample-n .filter-heading .sub {
+    font-size: 13px; color: var(--semantic-text-sub);
+  }
+
+  /* nxbasic Button component — filled / outlined variants */
+  #sample-n .nxb-btn {
+    height: 40px; padding: 0 16px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; letter-spacing: -0.30px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid transparent; transition: all 0.15s ease;
+  }
+  #sample-n .nxb-btn svg { width: 14px; height: 14px; }
+  #sample-n .nxb-btn.filled.primary {
+    background: var(--semantic-primary); color: #fff; border-color: var(--semantic-primary);
+  }
+  #sample-n .nxb-btn.filled.primary:hover { background: var(--semantic-primary-hover); border-color: var(--semantic-primary-hover); }
+  #sample-n .nxb-btn.outlined.primary {
+    background: transparent; color: var(--semantic-primary); border-color: var(--color-pc-400);
+  }
+  #sample-n .nxb-btn.outlined.primary:hover { background: var(--surface-tint); border-color: var(--semantic-primary); }
+  #sample-n .nxb-btn.outlined.secondary {
+    background: transparent; color: var(--semantic-text); border-color: var(--semantic-border-strong);
+  }
+  #sample-n .nxb-btn.outlined.secondary:hover { background: var(--color-bc-100); }
+  #sample-n .nxb-btn.small { height: 32px; padding: 0 12px; font-size: 13px; }
+
+  /* nxbasic Tab component — tabType: 'underline' (default), size: 'm' */
+  #sample-n .nxb-tab-row {
+    border-bottom: 1px solid var(--semantic-border);
+    margin-bottom: 20px;
+  }
+  #sample-n .nxb-tab {
+    display: inline-flex; align-items: stretch;
+    background: transparent; border: none; border-radius: 0; padding: 0;
+    gap: 4px;
+  }
+  #sample-n .nxb-tab button {
+    padding: 12px 18px; border-radius: 0;
+    background: transparent; border: none;
+    color: var(--semantic-text-sub);
+    font-size: 14px; font-weight: 500; letter-spacing: -0.30px;
+    position: relative; margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  #sample-n .nxb-tab button:hover { color: var(--semantic-text-strong); }
+  #sample-n .nxb-tab button.on {
+    color: var(--semantic-primary); font-weight: 700;
+    border-bottom-color: var(--semantic-primary);
+    background: transparent; box-shadow: none;
+  }
+  #sample-n .nxb-tab button .count {
+    margin-left: 6px;
+    font-family: var(--font-family-mono); font-size: 11px; font-weight: 700;
+    color: var(--semantic-text-disabled); letter-spacing: 0.02em;
+  }
+  #sample-n .nxb-tab button.on .count { color: var(--semantic-primary); }
+
+  /* nxbasic Tag component — filled / outlined + semantic color */
+  #sample-n .nxb-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 24px; padding: 0 8px; border-radius: 4px;
+    font-size: 12px; font-weight: 500; letter-spacing: -0.26px;
+    border: 1px solid transparent;
+  }
+  #sample-n .nxb-tag.filled.primary { background: var(--color-pc-100); color: var(--semantic-primary); }
+  #sample-n .nxb-tag.filled.positive { background: #e5f6ea; color: #1e7a3f; }
+  #sample-n .nxb-tag.filled.negative { background: #fce7ea; color: #b3272f; }
+  #sample-n .nxb-tag.filled.secondary { background: var(--color-bc-100); color: var(--semantic-text); }
+  #sample-n .nxb-tag.outlined.secondary { border-color: var(--semantic-border); color: var(--semantic-text-sub); background: #fff; }
+  #sample-n .nxb-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: nxb-pulse 1.6s infinite; }
+
+  #sample-n .filter-row {
+    display: flex; gap: 8px; align-items: center; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  #sample-n .filter-row .label {
+    font-family: var(--font-family-mono); font-size: 11px; color: var(--semantic-text-sub);
+    letter-spacing: 0.1em; text-transform: uppercase; margin-right: 4px;
+  }
+
+  /* Section grid: left cards + right side card
+     라이브 카드는 자연 크기 유지 — align-items: start 로 stretch 방지.
+     스튜디오 리스트는 카드 3개 그룹 세로에 맞춰 항목 수(4개)로 조정. */
+  #sample-n .content-grid {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; margin-bottom: 28px;
+    align-items: start;
+  }
+
+  #sample-n .section-heading {
+    display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 14px;
+  }
+  #sample-n .section-heading h2 {
+    font-size: 20px; line-height: 28px; letter-spacing: -0.43px;
+    font-weight: 700; color: var(--semantic-text-strong); margin: 0;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  #sample-n .section-heading .count-tag {
+    height: 22px; padding: 0 8px; border-radius: 999px;
+    background: var(--color-pc-100); color: var(--semantic-primary);
+    font-family: var(--font-family-mono); font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; letter-spacing: 0.03em;
+  }
+  #sample-n .section-heading .more-link {
+    color: var(--semantic-primary); font-size: 13px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  #sample-n .section-heading .more-link svg { width: 12px; height: 12px; }
+
+  /* nxbasic Card — outlined variant (default)  image + body { title / description / footer } */
+  #sample-n .card-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;
+    margin-bottom: 36px;
+  }
+  #sample-n .nxb-card {
+    background: var(--surface-raised); border: 1px solid var(--semantic-border);
+    border-radius: 12px; overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  #sample-n .nxb-card:hover {
+    border-color: var(--color-pc-400);
+    box-shadow: 0 8px 20px rgba(23,25,28,0.05);
+  }
+  #sample-n .nxb-card .card-image {
+    aspect-ratio: 16/9; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--color-pc-200), var(--color-pc-500));
+  }
+  #sample-n .nxb-card:nth-child(2) .card-image { background: linear-gradient(135deg, #dcc8f5, #a887d8); }
+  #sample-n .nxb-card:nth-child(3) .card-image { background: linear-gradient(135deg, #c8e2d1, #6ea88b); }
+  #sample-n .nxb-card:nth-child(4) .card-image { background: linear-gradient(135deg, #f5e6d5, #d9b088); }
+  #sample-n .nxb-card:nth-child(5) .card-image { background: linear-gradient(135deg, #f5d5d5, #d98888); }
+  #sample-n .nxb-card .card-image .top-tags {
+    position: absolute; top: 10px; left: 10px; display: flex; gap: 6px;
+  }
+  #sample-n .nxb-card .card-image .top-tags .nxb-tag { background: rgba(255,255,255,0.92); color: var(--semantic-text-strong); border: none; }
+  #sample-n .nxb-card .card-image .top-tags .nxb-tag.filled.primary { background: var(--semantic-primary); color: #fff; }
+  #sample-n .nxb-card .card-image .viewers-badge {
+    position: absolute; bottom: 10px; right: 10px;
+    padding: 4px 10px; background: rgba(23,25,28,0.72); backdrop-filter: blur(6px);
+    color: #fff; font-family: var(--font-family-mono); font-size: 11px; font-weight: 700;
+    border-radius: 4px; letter-spacing: 0.03em;
+  }
+  #sample-n .nxb-card .card-body { padding: 16px; }
+  #sample-n .nxb-card .card-body .title {
+    font-size: 16px; line-height: 22px; letter-spacing: -0.35px;
+    font-weight: 700; color: var(--semantic-text-strong); margin: 0 0 6px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    min-height: 44px;
+  }
+  #sample-n .nxb-card .card-body .description {
+    font-size: 13px; line-height: 20px; color: var(--semantic-text-sub); margin: 0 0 12px;
+  }
+  #sample-n .nxb-card .card-body .footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 12px; border-top: 1px solid var(--semantic-border);
+    font-family: var(--font-family-mono); font-size: 11px; color: var(--semantic-text-sub); letter-spacing: 0.05em;
+  }
+
+  /* nxbasic Notification / channel list side card */
+  #sample-n .side-card {
+    background: var(--surface-raised); border: 1px solid var(--semantic-border);
+    border-radius: 12px; padding: 18px 4px 8px;
+  }
+  #sample-n .side-card > .head {
+    padding: 0 16px 12px; margin-bottom: 4px;
+    border-bottom: 1px solid var(--semantic-border);
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  #sample-n .side-card > .head h3 {
+    font-size: 16px; line-height: 24px; letter-spacing: -0.35px;
+    font-weight: 700; color: var(--semantic-text-strong); margin: 0;
+  }
+  #sample-n .side-card .list { list-style: none; padding: 0; margin: 0; }
+  #sample-n .side-card .list li {
+    padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+    border-radius: 8px; margin: 2px 8px; cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  #sample-n .side-card .list li:hover { background: var(--surface-sunken); }
+  #sample-n .side-card .list li .ch-icon {
+    width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+    background: var(--color-pc-100); color: var(--semantic-primary);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #sample-n .side-card .list li .ch-icon svg { width: 18px; height: 18px; }
+  #sample-n .side-card .list li .info { flex: 1; min-width: 0; }
+  #sample-n .side-card .list li .info .name {
+    font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.30px;
+    color: var(--semantic-text-strong); margin-bottom: 2px;
+  }
+  #sample-n .side-card .list li .info .sub {
+    font-family: var(--font-family-mono); font-size: 11px; color: var(--semantic-text-sub); letter-spacing: 0.05em;
+  }
+
+  /* nxbasic Table — head row / body row */
+  #sample-n .nxb-table-wrap {
+    background: var(--surface-raised); border: 1px solid var(--semantic-border);
+    border-radius: 12px; overflow: hidden;
+  }
+  #sample-n .nxb-table {
+    width: 100%; border-collapse: collapse; font-size: 14px;
+  }
+  #sample-n .nxb-table thead th {
+    text-align: start; padding: 14px 16px;
+    font-size: 12px; font-weight: 500; letter-spacing: -0.26px;
+    color: var(--semantic-text-sub); text-transform: uppercase;
+    background: var(--surface-sunken);
+    border-bottom: 1px solid var(--semantic-border);
+  }
+  #sample-n .nxb-table tbody td {
+    padding: 14px 16px; border-bottom: 1px solid var(--semantic-border);
+    color: var(--semantic-text); vertical-align: middle;
+  }
+  #sample-n .nxb-table tbody tr:last-child td { border-bottom: none; }
+  #sample-n .nxb-table tbody tr { transition: background 0.15s ease; }
+  #sample-n .nxb-table tbody tr:hover { background: var(--surface-sunken); }
+  #sample-n .nxb-table tbody tr.on-air { background: var(--surface-tint); }
+  #sample-n .nxb-table tbody tr.on-air:hover { background: #e0eaf5; }
+  #sample-n .nxb-table .col-time {
+    font-family: var(--font-family-mono); font-weight: 700; color: var(--semantic-primary);
+    letter-spacing: 0.03em; white-space: nowrap; width: 100px;
+  }
+  #sample-n .nxb-table .col-status { width: 100px; }
+  #sample-n .nxb-table .col-title { font-weight: 500; color: var(--semantic-text-strong); }
+  #sample-n .nxb-table .col-host, #sample-n .nxb-table .col-ch {
+    color: var(--semantic-text-sub); font-size: 13px;
+  }
+  #sample-n .nxb-table .col-action { text-align: end; width: 120px; }
+
+  /* Creator section — 심플 프로필 카드 (아바타 중앙 + 이름 + 역할) */
+  #sample-n .creator-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;
+    margin-bottom: 36px;
+  }
+  #sample-n .creator-card {
+    background: var(--surface-raised); border: 1px solid var(--semantic-border);
+    border-radius: 12px;
+    padding: 28px 20px 24px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+  }
+  #sample-n .creator-card:hover {
+    border-color: var(--color-pc-400); box-shadow: 0 8px 20px rgba(23,25,28,0.05);
+  }
+  #sample-n .creator-card .avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-pc-300), var(--color-pc-700));
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 16px rgba(23,25,28,0.08);
+  }
+  #sample-n .creator-card:nth-child(2) .avatar { background: linear-gradient(135deg, #cbb0ea, #8f66c5); }
+  #sample-n .creator-card:nth-child(3) .avatar { background: linear-gradient(135deg, #a5cbb0, #4a8f6a); }
+  #sample-n .creator-card:nth-child(4) .avatar { background: linear-gradient(135deg, #eec8a5, #c56a3e); }
+  #sample-n .creator-card:nth-child(5) .avatar { background: linear-gradient(135deg, #edb0b0, #b3272f); }
+  #sample-n .creator-card .name {
+    font-size: 16px; line-height: 22px; letter-spacing: -0.35px;
+    font-weight: 700; color: var(--semantic-text-strong); margin: 0 0 4px;
+  }
+  #sample-n .creator-card .role {
+    font-family: var(--font-family-mono); font-size: 11px; line-height: 18px;
+    letter-spacing: 0.08em; color: var(--semantic-text-sub); text-transform: uppercase;
+  }
+
+  /* Rewatch section */
+  #sample-n .rewatch-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  }
+  #sample-n .rewatch-card {
+    background: var(--surface-raised); border: 1px solid var(--semantic-border);
+    border-radius: 10px; overflow: hidden; cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  #sample-n .rewatch-card:hover { border-color: var(--color-pc-400); box-shadow: 0 6px 16px rgba(23,25,28,0.04); }
+  #sample-n .rewatch-card .thumb {
+    aspect-ratio: 16/10; background: linear-gradient(135deg, var(--color-bc-100), var(--color-bc-300));
+    position: relative;
+  }
+  #sample-n .rewatch-card:nth-child(2) .thumb { background: linear-gradient(135deg, var(--color-pc-100), var(--color-pc-300)); }
+  #sample-n .rewatch-card:nth-child(3) .thumb { background: linear-gradient(135deg, #f5e6d5, #d9b088); }
+  #sample-n .rewatch-card:nth-child(4) .thumb { background: linear-gradient(135deg, #d5e6f5, #88a8d9); }
+  #sample-n .rewatch-card .thumb .duration {
+    position: absolute; bottom: 8px; right: 8px;
+    padding: 3px 8px; background: rgba(23,25,28,0.72); color: #fff;
+    font-family: var(--font-family-mono); font-size: 11px; font-weight: 700;
+    border-radius: 3px; letter-spacing: 0.03em;
+  }
+  #sample-n .rewatch-card .body { padding: 12px 14px 14px; }
+  #sample-n .rewatch-card .body .name {
+    font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.30px;
+    color: var(--semantic-text-strong); margin-bottom: 4px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  #sample-n .rewatch-card .body .meta {
+    font-family: var(--font-family-mono); font-size: 11px; color: var(--semantic-text-sub);
+    letter-spacing: 0.05em;
+  }
+</style>
+
+<!-- ============================================================ -->
+<!-- Preview strip (sample switcher)                            -->
+<!-- ============================================================ -->
+<div id="preview-strip">
+  <span class="strip-label">D2A · Design Samples</span>
+  <div class="switcher" role="tablist">
+    <button data-tab="a" type="button">A · Broadcast + NX Basic Light</button>
+    <button data-tab="n" class="on" type="button">N · NX Basic Standard</button>
+  </div>
+  <span class="strip-meta">0708_NXlive_test</span>
+</div>
+
+<!-- ============================================================ -->
+<!-- SAMPLE A — Broadcast Grid × NX Basic Light                 -->
+<!-- ============================================================ -->
+<section id="sample-a" class="sample">
+  <header class="top-strip">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4 L12 12 L20 4 L20 20 L12 12 L4 20 Z"/></svg>
+    </span>
+    <span class="brand-name">NX Live</span>
+    <span class="brand-tag">NX Basic 1.0v · A layout</span>
+    <nav class="top-nav" aria-label="주요 메뉴">
+      <a href="#" class="on">지금 방송</a>
+      <a href="#">편성표</a>
+      <a href="#">다시보기</a>
+      <a href="#">스튜디오</a>
+      <a href="#">공지</a>
+    </nav>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20 L16 16"/></svg>
+      <input type="search" placeholder="채널·프로그램 검색" aria-label="검색">
+    </label>
+    <button class="top-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5 v14 M5 12 h14"/></svg>
+      알림 받기
+    </button>
+  </header>
+
+  <div class="shell">
+    <aside class="channels" aria-label="채널">
+      <button class="ch-item on" title="NX Live Main" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M8 2v4M16 2v4"/><path d="M10 11 L15 14 L10 17 Z" fill="currentColor" stroke="none"/></svg>
+        <span class="live-dot"></span>
+      </button>
+      <button class="ch-item" title="Maple Channel" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 L14 8 L20 9 L15 13 L17 20 L12 16 L7 20 L9 13 L4 9 L10 8 Z"/></svg>
+        <span class="live-dot"></span>
+      </button>
+      <button class="ch-item" title="DNF Studio" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 8 L15 12 L9 16 Z" fill="currentColor" stroke="none"/></svg>
+        <span class="live-dot"></span>
+      </button>
+      <div class="divider"></div>
+      <button class="ch-item" title="Karting Arena" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M4 12 L20 12 L18 18 M6 18 L4 12 L2 8 L8 8"/></svg>
+      </button>
+      <button class="ch-item" title="Blue Archive" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6 L20 6 L20 18 L4 18 Z M4 6 L12 14 L20 6"/></svg>
+      </button>
+      <button class="ch-item" title="Mabinogi Heroes" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 L4 8 L4 16 L12 22 L20 16 L20 8 Z M12 8 L12 16 M8 12 L16 12"/></svg>
+      </button>
+      <div class="divider"></div>
+      <button class="ch-item" title="Studio Cam" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="14" height="10" rx="2"/><path d="M17 10 L22 8 L22 16 L17 14 Z"/></svg>
+      </button>
+    </aside>
+
+    <section class="stage">
+      <div class="tag-strip">
+        <span class="now"><span class="dot"></span>ON AIR</span>
+        <span>TUE · JUL 08 · 20:00 KST</span>
+        <span>NX LIVE STAGE // SUMMER SHOWCASE 2026</span>
+        <span class="push">CH.01 / MAIN</span>
+      </div>
+
+      <div class="hero-grid">
+        <article class="broadcast">
+          <div class="thumb-fill" aria-hidden="true"></div>
+          <div class="overlay">
+            <div><span class="badge-live"><span class="rec"></span>LIVE · 4K HDR</span></div>
+            <div>
+              <h1>Summer Showcase 2026</h1>
+              <div class="meta-line">
+                <span class="viewers"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg> 48,271 시청</span>
+                <span>HOST · MC 김소연</span>
+                <span>STAGE · NEXON HALL A</span>
+              </div>
+            </div>
+          </div>
+          <button class="play-fab" type="button" aria-label="재생">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5 L20 12 L8 19 Z"/></svg>
+          </button>
+        </article>
+
+        <aside class="countdown">
+          <div>
+            <div class="kicker">NEXT UP · CH.02</div>
+            <h2>Maple 신규 지역 첫 공개</h2>
+          </div>
+          <div class="digits">
+            <div class="digit-box"><span class="num">00</span><span class="unit">Day</span></div>
+            <div class="digit-box"><span class="num">02</span><span class="unit">Hr</span></div>
+            <div class="digit-box"><span class="num">14</span><span class="unit">Min</span></div>
+            <div class="digit-box"><span class="num">37</span><span class="unit">Sec</span></div>
+          </div>
+          <button class="cta" type="button">
+            알림 받기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12 L19 12 M13 6 L19 12 L13 18"/></svg>
+          </button>
+        </aside>
+      </div>
+
+      <div class="section-title">
+        <h3>지금 방송 중인 채널</h3>
+        <a class="more" href="#">전체 보기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6 L15 12 L9 18"/></svg></a>
+      </div>
+      <div class="streams">
+        <article class="stream"><div class="thumb"><span class="live-dot">LIVE</span><span class="viewers">◉ 12.4K</span></div><div class="info"><div class="title">DNF 페스티벌 리허설</div><div class="caster">CASTER · 박준혁</div></div></article>
+        <article class="stream"><div class="thumb"><span class="live-dot">LIVE</span><span class="viewers">◉ 8.7K</span></div><div class="info"><div class="title">카트라이더 챔피언십 예선</div><div class="caster">CASTER · 이준영</div></div></article>
+        <article class="stream"><div class="thumb"><span class="live-dot">LIVE</span><span class="viewers">◉ 5.3K</span></div><div class="info"><div class="title">블루아카이브 감상회</div><div class="caster">HOST · 정미래</div></div></article>
+        <article class="stream"><div class="thumb"><span class="live-dot soon">SOON</span><span class="viewers">◉ WAITING</span></div><div class="info"><div class="title">마비노기 영웅전 개발자 노트</div><div class="caster">DEV · 임성호</div></div></article>
+        <article class="stream"><div class="thumb"><span class="live-dot soon">SOON</span><span class="viewers">◉ WAITING</span></div><div class="info"><div class="title">HIT2 신규 서버 오프닝</div><div class="caster">HOST · 문지현</div></div></article>
+      </div>
+
+      <section class="schedule-strip">
+        <div class="h">
+          <span class="h-title">오늘의 편성</span>
+          <span class="h-date">ALL TIMES KST · 2026.07.08</span>
+        </div>
+        <div class="timeline">
+          <div class="slot on-air"><div class="time">20:00</div><div class="name">Summer Showcase Opening</div></div>
+          <div class="slot"><div class="time">20:45</div><div class="name">Maple 신규 지역 공개</div></div>
+          <div class="slot"><div class="time">21:20</div><div class="name">DNF 페스티벌 리허설</div></div>
+          <div class="slot"><div class="time">22:00</div><div class="name">카트라이더 결승</div></div>
+          <div class="slot"><div class="time">22:40</div><div class="name">블루아카이브 애니 프리미어</div></div>
+          <div class="slot"><div class="time">23:15</div><div class="name">개발자 Q&A 라이브</div></div>
+        </div>
+      </section>
+
+      <div class="system-note">
+        <span class="badge">A · Broadcast × NX Basic Light</span>
+        <div>커스텀 조합: A안(브로드캐스트 컨트롤 룸) 레이아웃 골격을 유지하면서 컬러·타이포·경계·상태 표현을 NX Basic 토큰으로 재매핑. 대형 히어로 + 카운트다운 + 채널 스트림 그리드 + 6칸 편성 스트립이 특징.</div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SAMPLE N — NX Basic Standard (컴포넌트 정석 사용)         -->
+<!-- ============================================================ -->
+<section id="sample-n" class="sample active">
+  <header class="top-strip">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4 L12 12 L20 4 L20 20 L12 12 L4 20 Z"/></svg>
+    </span>
+    <span class="brand-name">NX Live</span>
+    <span class="brand-tag">NX Basic 1.0v · Standard</span>
+    <nav class="top-nav" aria-label="주요 메뉴">
+      <a href="#" class="on">지금 방송</a>
+      <a href="#">편성표</a>
+      <a href="#">다시보기</a>
+      <a href="#">스튜디오</a>
+      <a href="#">공지</a>
+    </nav>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20 L16 16"/></svg>
+      <input type="search" placeholder="채널·프로그램 검색" aria-label="검색">
+    </label>
+    <button class="top-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5 v14 M5 12 h14"/></svg>
+      알림 받기
+    </button>
+  </header>
+
+  <div class="page-wrap">
+
+    <!-- Hero — nxbasic Card 확장 (image left / body right) -->
+    <article class="nxb-hero">
+      <div class="hero-media">
+        <div class="top-tags">
+          <span class="nxb-tag filled primary"><span class="dot"></span>LIVE</span>
+          <span class="nxb-tag">4K HDR</span>
+          <span class="nxb-tag">NEXON HALL A</span>
+        </div>
+        <button class="play-fab" type="button" aria-label="메인 방송 재생">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5 L20 12 L8 19 Z"/></svg>
+        </button>
+        <span class="viewers-badge">◉ 48,271 시청 중</span>
+      </div>
+      <div class="hero-body">
+        <div>
+          <div class="kicker">TONIGHT · CH.01 MAIN</div>
+        </div>
+        <h1>Summer Showcase 2026 — 다섯 스튜디오, 하나의 무대</h1>
+        <p class="description">
+          MC 김소연이 진행하는 이번 시즌 첫 번째 라이브 스테이지. 메이플·던파·카트라이더·블루아카이브·마비노기 영웅전의 신규 콘텐츠가 처음으로 같은 무대에 오릅니다.
+        </p>
+        <div class="meta-list">
+          <div class="row"><span class="k">방송</span><span class="v">2026.07.08 · 20:00 KST</span></div>
+          <div class="row"><span class="k">진행</span><span class="v">MC 김소연 · 캐스터 박준혁</span></div>
+          <div class="row"><span class="k">스튜디오</span><span class="v">NEXON HALL A · 관객 500명</span></div>
+        </div>
+        <div class="actions">
+          <button class="nxb-btn outlined secondary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z M4 8h16 M8 4v16"/></svg>
+            편성표
+          </button>
+          <button class="nxb-btn filled primary" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5 L20 12 L8 19 Z"/></svg>
+            메인 방송 시청
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Filter heading -->
+    <div class="filter-heading">
+      <div class="h">
+        <h1>지금 방송 중인 프로그램</h1>
+        <span class="sub">오늘 저녁 12개 프로그램 · 5개 채널</span>
+      </div>
+      <button class="nxb-btn outlined primary small" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14 M5 12h14"/></svg>
+        채널 구독
+      </button>
+    </div>
+
+    <!-- Tab (underline, size m) — NX Basic 정석 스타일 -->
+    <div class="nxb-tab-row">
+      <div class="nxb-tab" role="tablist">
+        <button class="on" type="button" role="tab" aria-selected="true">
+          전체 채널 <span class="count">12</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false">
+          라이브 <span class="count">3</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false">
+          곧 시작 <span class="count">5</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false">
+          다시보기 <span class="count">28</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter row: Category + Tag chips -->
+    <div class="filter-row">
+      <span class="label">Category</span>
+      <span class="nxb-tag filled primary"><span class="dot"></span>NX Live Main</span>
+      <span class="nxb-tag outlined secondary">Maple</span>
+      <span class="nxb-tag outlined secondary">DNF</span>
+      <span class="nxb-tag outlined secondary">KartRider</span>
+      <span class="nxb-tag outlined secondary">Blue Archive</span>
+      <span class="nxb-tag outlined secondary">Mabinogi Heroes</span>
+    </div>
+
+    <!-- Live section — full width, 5 columns -->
+    <div class="section-heading">
+      <h2>라이브 <span class="count-tag">5</span></h2>
+      <a class="more-link" href="#">전체 라이브 보기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6 L15 12 L9 18"/></svg></a>
+    </div>
+    <div class="card-grid">
+      <article class="nxb-card">
+        <div class="card-image">
+          <div class="top-tags">
+            <span class="nxb-tag filled primary"><span class="dot"></span>LIVE</span>
+            <span class="nxb-tag">4K HDR</span>
+          </div>
+          <span class="viewers-badge">◉ 48.2K</span>
+        </div>
+        <div class="card-body">
+          <div class="title">Summer Showcase 2026 오프닝 무대</div>
+          <div class="description">MC 김소연이 진행하는 이번 시즌 첫 라이브 스테이지.</div>
+          <div class="footer"><span>NEXON HALL A</span><span>20:00 KST</span></div>
+        </div>
+      </article>
+      <article class="nxb-card">
+        <div class="card-image">
+          <div class="top-tags"><span class="nxb-tag filled primary"><span class="dot"></span>LIVE</span></div>
+          <span class="viewers-badge">◉ 12.4K</span>
+        </div>
+        <div class="card-body">
+          <div class="title">DNF 페스티벌 리허설 스트림</div>
+          <div class="description">아라드 페스티벌 개막 전 스테이지 리허설 라이브.</div>
+          <div class="footer"><span>박준혁 · 임유리</span><span>CH.03</span></div>
+        </div>
+      </article>
+      <article class="nxb-card">
+        <div class="card-image">
+          <div class="top-tags"><span class="nxb-tag filled primary"><span class="dot"></span>LIVE</span></div>
+          <span class="viewers-badge">◉ 5.3K</span>
+        </div>
+        <div class="card-body">
+          <div class="title">블루아카이브 시즌 2 감상회</div>
+          <div class="description">정미래 호스트와 함께 애니메이션 시즌 2 티저 감상.</div>
+          <div class="footer"><span>정미래</span><span>CH.05</span></div>
+        </div>
+      </article>
+      <article class="nxb-card">
+        <div class="card-image">
+          <div class="top-tags"><span class="nxb-tag filled primary"><span class="dot"></span>LIVE</span></div>
+          <span class="viewers-badge">◉ 3.1K</span>
+        </div>
+        <div class="card-body">
+          <div class="title">HIT2 신규 서버 오프닝 라이브</div>
+          <div class="description">신규 서버 개장 카운트다운과 함께 문지현 호스트의 진행.</div>
+          <div class="footer"><span>문지현</span><span>CH.06</span></div>
+        </div>
+      </article>
+      <article class="nxb-card">
+        <div class="card-image">
+          <div class="top-tags"><span class="nxb-tag filled primary"><span class="dot"></span>LIVE</span></div>
+          <span class="viewers-badge">◉ 2.4K</span>
+        </div>
+        <div class="card-body">
+          <div class="title">마비노기 영웅전 개발자 노트</div>
+          <div class="description">개발실장 임성호와 함께하는 12분기 로드맵 라이브 브리핑.</div>
+          <div class="footer"><span>임성호 · 개발실</span><span>CH.07</span></div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Creator section — 출연 크리에이터 5명 -->
+    <div class="section-heading">
+      <h2>출연 크리에이터 <span class="count-tag">5</span></h2>
+      <a class="more-link" href="#">전체 크리에이터 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6 L15 12 L9 18"/></svg></a>
+    </div>
+    <div class="creator-grid">
+      <article class="creator-card">
+        <div class="avatar">소</div>
+        <div class="name">MC 김소연</div>
+        <div class="role">HOST · NX Live Main</div>
+      </article>
+      <article class="creator-card">
+        <div class="avatar">준</div>
+        <div class="name">캐스터 박준혁</div>
+        <div class="role">CASTER · DNF Studio</div>
+      </article>
+      <article class="creator-card">
+        <div class="avatar">미</div>
+        <div class="name">정미래</div>
+        <div class="role">HOST · Blue Archive</div>
+      </article>
+      <article class="creator-card">
+        <div class="avatar">준</div>
+        <div class="name">캐스터 이준영</div>
+        <div class="role">CASTER · KartRider</div>
+      </article>
+      <article class="creator-card">
+        <div class="avatar">아</div>
+        <div class="name">김아라</div>
+        <div class="role">HOST · Maple</div>
+      </article>
+    </div>
+
+    <!-- Full schedule Table -->
+    <div class="section-heading">
+      <h2>오늘의 편성표 <span class="count-tag">12</span></h2>
+      <a class="more-link" href="#">주간 편성표 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6 L15 12 L9 18"/></svg></a>
+    </div>
+    <div class="nxb-table-wrap" style="margin-bottom:36px;">
+      <table class="nxb-table">
+        <thead>
+          <tr>
+            <th class="col-time">시간</th>
+            <th class="col-status">상태</th>
+            <th>프로그램</th>
+            <th class="col-host">진행</th>
+            <th class="col-ch">채널</th>
+            <th class="col-action"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="on-air">
+            <td class="col-time">20:00</td>
+            <td><span class="nxb-tag filled primary"><span class="dot"></span>ON AIR</span></td>
+            <td class="col-title">Summer Showcase 2026 오프닝</td>
+            <td class="col-host">MC 김소연</td>
+            <td class="col-ch">CH.01 · Main</td>
+            <td class="col-action"><button class="nxb-btn small filled primary" type="button">시청</button></td>
+          </tr>
+          <tr>
+            <td class="col-time">20:45</td>
+            <td><span class="nxb-tag outlined secondary">SOON</span></td>
+            <td class="col-title">Maple 신규 지역 · 사라진 별의 자오선</td>
+            <td class="col-host">김아라</td>
+            <td class="col-ch">CH.02 · Maple</td>
+            <td class="col-action"><button class="nxb-btn small outlined primary" type="button">알림</button></td>
+          </tr>
+          <tr>
+            <td class="col-time">21:20</td>
+            <td><span class="nxb-tag filled primary"><span class="dot"></span>ON AIR</span></td>
+            <td class="col-title">DNF 페스티벌 리허설 라이브</td>
+            <td class="col-host">박준혁 · 임유리</td>
+            <td class="col-ch">CH.03 · DNF</td>
+            <td class="col-action"><button class="nxb-btn small filled primary" type="button">시청</button></td>
+          </tr>
+          <tr>
+            <td class="col-time">22:00</td>
+            <td><span class="nxb-tag outlined secondary">SOON</span></td>
+            <td class="col-title">카트라이더 챔피언십 결승전</td>
+            <td class="col-host">이준영</td>
+            <td class="col-ch">CH.04 · Karting</td>
+            <td class="col-action"><button class="nxb-btn small outlined primary" type="button">알림</button></td>
+          </tr>
+          <tr>
+            <td class="col-time">22:40</td>
+            <td><span class="nxb-tag outlined secondary">SOON</span></td>
+            <td class="col-title">블루아카이브 애니메이션 시즌 2 프리미어</td>
+            <td class="col-host">정미래</td>
+            <td class="col-ch">CH.05 · Blue Archive</td>
+            <td class="col-action"><button class="nxb-btn small outlined primary" type="button">알림</button></td>
+          </tr>
+          <tr>
+            <td class="col-time">23:15</td>
+            <td><span class="nxb-tag outlined secondary">SOON</span></td>
+            <td class="col-title">개발자 Q&amp;A 라이브 세션</td>
+            <td class="col-host">스튜디오 통합</td>
+            <td class="col-ch">CH.01 · Main</td>
+            <td class="col-action"><button class="nxb-btn small outlined primary" type="button">알림</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Rewatch cards -->
+    <div class="section-heading">
+      <h2>지난 스테이지 다시보기</h2>
+      <a class="more-link" href="#">아카이브 전체 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6 L15 12 L9 18"/></svg></a>
+    </div>
+    <div class="rewatch-grid">
+      <div class="rewatch-card">
+        <div class="thumb"><span class="duration">42:18</span></div>
+        <div class="body">
+          <div class="name">Spring Showcase 2026 — 오프닝 밤</div>
+          <div class="meta">2026.04.12 · 71,204 시청</div>
+        </div>
+      </div>
+      <div class="rewatch-card">
+        <div class="thumb"><span class="duration">1:02:44</span></div>
+        <div class="body">
+          <div class="name">메이플 신규 클래스 첫 공개</div>
+          <div class="meta">2026.03.28 · 44,910 시청</div>
+        </div>
+      </div>
+      <div class="rewatch-card">
+        <div class="thumb"><span class="duration">58:33</span></div>
+        <div class="body">
+          <div class="name">DNF 여름 페스티벌 오프닝</div>
+          <div class="meta">2026.06.20 · 32,681 시청</div>
+        </div>
+      </div>
+      <div class="rewatch-card">
+        <div class="thumb"><span class="duration">1:24:07</span></div>
+        <div class="body">
+          <div class="name">카트라이더 챔피언십 4강 하이라이트</div>
+          <div class="meta">2026.06.30 · 28,559 시청</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="system-note">
+      <span class="badge">N · NX Basic Standard</span>
+      <div>NX Basic 1.0v 컴포넌트를 <b>정석대로</b> 사용한 서비스 페이지 레이아웃입니다. Button(filled/outlined + primary/secondary), Card(outlined + image + body), Tag(filled/outlined + semantic color), Tab(segmented), Table(head + body row + hasOrder), Search 컴포넌트를 그대로 조합했습니다. Phase 1에서 <code>import { Button, Card, Tag, Table } from 'nxbasic'</code> 로 즉시 대체됩니다.</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const tabs = document.querySelectorAll('#preview-strip .switcher button');
+  const samples = { a: document.getElementById('sample-a'), n: document.getElementById('sample-n') };
+  tabs.forEach(btn => btn.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('on'));
+    Object.values(samples).forEach(s => s.classList.remove('active'));
+    btn.classList.add('on');
+    samples[btn.dataset.tab].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }));
+</script>
